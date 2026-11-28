@@ -6,6 +6,8 @@ import jwt
 from jwt.exceptions import InvalidTokenError
 import os
 from fastapi import HTTPException, status
+import httpx
+
 
 SECRET_KEY = os.environ["jwt_key"]
 ALGORITHM = os.environ["algorithm"]
@@ -19,13 +21,17 @@ class OrderService:
         total = 0
 
         for item_data in data.items:
+            url = f"http://127.0.0.1:8001/products/{item_data.product_id}"
+            response = httpx.get(url, timeout=5)
+            response.raise_for_status() # останавливает выполнение, если каталог ответил ошибкой
+            price = response.json()["price"]
             item = OrderItem(
                 product_id= item_data.product_id,
                 quantity= item_data.quantity,
-                price= item_data.price
+                price= price
             )
             items.append(item)
-            total += item_data.quantity * item_data.price
+            total += item_data.quantity * price
 
         order = Order(
             user_id = user_id,

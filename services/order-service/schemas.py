@@ -5,7 +5,6 @@ from datetime import datetime
 class OrderItemCreate(BaseModel):
     product_id: UUID
     quantity : int = Field(gt= 0) # строго больше нуля
-    price: int = Field(ge = 0) # больше или равно нулю
 
 class OrderCreate(BaseModel):
     items: list[OrderItemCreate] = Field(min_length=1)
