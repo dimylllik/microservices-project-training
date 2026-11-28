@@ -8,7 +8,6 @@ class OrderItemCreate(BaseModel):
     price: int = Field(ge = 0) # больше или равно нулю
 
 class OrderCreate(BaseModel):
-    user_id: UUID
     items: list[OrderItemCreate] = Field(min_length=1)
 
 class OrderItemRead(BaseModel):
