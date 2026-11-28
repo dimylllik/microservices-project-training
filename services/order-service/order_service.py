@@ -88,3 +88,24 @@ class OrderService:
                     status_code=401,
                     detail="Токен недействителен или срок его действия истёк",
                 )
+
+    def pay_order(self, order_id:UUID, user_id:UUID):
+        order = self.repo.get_order(order_id)
+        if order is None:
+            return None
+        if order.user_id == user_id:
+            
+            if order.status == "CANCELLED" or order.status == "FAILED":
+                raise ValueError("Заказ в данном статусе оплатить нельзя")
+
+            if order.status == "PAID":
+                return order
+            
+            if order.status == "PENDING":
+                return self.repo.payment(order)
+            
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Нельзя изменить данные заказа другого пользователя"
+                )

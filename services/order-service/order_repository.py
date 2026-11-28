@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
 from models import Order
+from uuid import UUID
+
 
 class OrderRepository:
     def __init__(self, db: Session):
@@ -29,9 +31,10 @@ class OrderRepository:
             self.db.refresh(order)
         
         return order
-            
-    def mark_order_paid(): # обработка успешной оплаты (сделать после рэбита)
-        pass
 
-    def mark_order_failed(): # обработка неуспешной оплаты (сделать после рэбита)
-        pass
+    def payment(self,order: Order):
+        if order.status == "PENDING":
+            order.status = "PAID"
+            self.db.commit()
+            self.db.refresh(order)
+        return order
