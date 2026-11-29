@@ -8,7 +8,7 @@ import os
 from fastapi import HTTPException, status
 import httpx
 
-
+CATALOG_BASE_URL = os.environ["CATALOG_BASE_URL"]
 SECRET_KEY = os.environ["jwt_key"]
 ALGORITHM = os.environ["algorithm"]
 
@@ -21,7 +21,7 @@ class OrderService:
         total = 0
 
         for item_data in data.items:
-            url = f"http://127.0.0.1:8001/products/{item_data.product_id}"
+            url = f"{CATALOG_BASE_URL}/products/{item_data.product_id}"
             response = httpx.get(url, timeout=5)
             response.raise_for_status() # останавливает выполнение, если каталог ответил ошибкой
             price = response.json()["price"]
