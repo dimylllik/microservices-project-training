@@ -1,0 +1,7 @@
+aio-pika==10.2.3
+aiormq==7.2.5
+idna==3.20
+multidict==7.2.1
+pamqp==5.0.0
+propcache==0.5.4
+yarl==1.25.1

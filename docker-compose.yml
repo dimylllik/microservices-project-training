@@ -44,6 +44,7 @@ services:
     image: order-service:local
     env_file:
       - ./services/order-service/.env.docker
+      - ./.env.rabbitmq
     depends_on:
       - order-db
     ports:
@@ -57,7 +58,19 @@ services:
     ports:
       - "127.0.0.1:8004:8000"
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    env_file:
+      - ./.env.rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"
+      - "127.0.0.1:5672:5672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
 volumes:
   catalog_data:
   order_data:
   user_data:
+  rabbitmq_data:

@@ -7,6 +7,8 @@ from jwt.exceptions import InvalidTokenError
 import os
 from fastapi import HTTPException, status
 import httpx
+from rabbitmq import publish_order_paid
+import asyncio
 
 CATALOG_BASE_URL = os.environ["CATALOG_BASE_URL"]
 SECRET_KEY = os.environ["jwt_key"]
@@ -102,7 +104,9 @@ class OrderService:
                 return order
             
             if order.status == "PENDING":
-                return self.repo.payment(order)
+                paid_order = self.repo.payment(order)
+                asyncio.run(publish_order_paid(paid_order.id))
+                return paid_order
             
         else:
             raise HTTPException(
