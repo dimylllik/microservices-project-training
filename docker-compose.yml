@@ -57,6 +57,14 @@ services:
       - catalog-db
     ports:
       - "127.0.0.1:8004:8000"
+  notification-service:
+    image: notification-service:local
+    env_file:
+      - ./.env.rabbitmq
+    environment:
+      RABBIT_BASE: rabbitmq:5672
+    depends_on:
+      - rabbitmq
 
   rabbitmq:
     image: rabbitmq:4-management
