@@ -31,6 +31,31 @@ services:
       - "127.0.0.1:5435:5432"
     volumes:
       - user_data:/var/lib/postgresql
+  
+  user-service:
+    image: user-service:local
+    env_file:
+      - ./services/user-service/.env.docker
+    depends_on:
+      - user-db
+    ports:
+      - "127.0.0.1:8003:8000"
+  order-service:
+    image: order-service:local
+    env_file:
+      - ./services/order-service/.env.docker
+    depends_on:
+      - order-db
+    ports:
+      - "127.0.0.1:8005:8000"
+  catalog-service:
+    image: catalog-service:local
+    env_file:
+      - ./services/catalog-service/.env.docker
+    depends_on:
+      - catalog-db
+    ports:
+      - "127.0.0.1:8004:8000"
 
 volumes:
   catalog_data:
