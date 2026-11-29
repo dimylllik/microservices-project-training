@@ -66,6 +66,15 @@ services:
     depends_on:
       - rabbitmq
 
+  frontend:
+    build: ./frontend
+    depends_on:
+      - user-service
+      - catalog-service
+      - order-service
+    ports:
+      - "127.0.0.1:5173:80"
+
   rabbitmq:
     image: rabbitmq:4-management
     hostname: rabbitmq

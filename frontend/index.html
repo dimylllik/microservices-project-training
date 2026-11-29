@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Интерактивная схема микросервисов и рабочее демо заказа, оплаты и событий RabbitMQ.">
+    <meta name="theme-color" content="#090f19">
+    <title>OrderFlow — путь заказа изнутри</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#top" aria-label="OrderFlow — на главную">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Order<span>Flow</span>
+        </a>
+        <nav aria-label="Основная навигация">
+          <a href="#architecture">Архитектура</a>
+          <a class="nav-demo" href="#demo">Демо магазина</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="architecture shell" id="architecture" aria-labelledby="hero-title">
+        <div class="hero-intro" data-scroll-flow="overview">
+          <div class="eyebrow"><span></span> Микросервисный интернет-магазин</div>
+          <h1 id="hero-title">Путь заказа<br><em>изнутри</em></h1>
+          <p>Проследи, как сервисы находят цену, сохраняют заказ и обмениваются событиями после оплаты.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#demo"><span class="play-icon" aria-hidden="true"></span> Попробовать демо</a>
+          </div>
+          <div class="hero-stack" aria-label="Технологии проекта">
+            <span>FastAPI</span><span>PostgreSQL</span><span>RabbitMQ</span>
+          </div>
+        </div>
+
+        <div class="scene-column">
+          <div class="scene-stack">
+            <div class="scene-card">
+              <div class="scene-header">
+                <div class="scene-heading"><span class="topology-icon" aria-hidden="true"></span> Топология сервисов</div>
+                <span class="scene-tag">3D-СХЕМА</span>
+              </div>
+              <div class="scene-viewport" id="scene-viewport">
+                <div id="scene-canvas" aria-hidden="true"></div>
+                <div class="scene-labels">
+                  <button type="button" class="node-label node-users" data-node="users">user-service</button>
+                  <button type="button" class="node-label node-orders" data-node="orders">order-service</button>
+                  <button type="button" class="node-label node-catalog" data-node="catalog">catalog-service</button>
+                  <button type="button" class="node-label node-broker" data-node="broker">RabbitMQ</button>
+                  <button type="button" class="node-label node-worker" data-node="worker">notification-service</button>
+                </div>
+              </div>
+              <div class="scene-controls" role="group" aria-label="Сценарий на схеме">
+                <button type="button" class="scene-tab" data-flow="overview" aria-pressed="true">Обзор</button>
+                <button type="button" class="scene-tab" data-flow="price" aria-pressed="false"><span class="tab-dot"></span> Запрос цены</button>
+                <button type="button" class="scene-tab" data-flow="paid" aria-pressed="false"><span class="tab-dot violet"></span> После оплаты</button>
+              </div>
+              <p class="scene-caption" id="scene-caption" aria-live="polite">Нажми на сервис или выбери сценарий, чтобы проследить обмен.</p>
+            </div>
+            <section class="trace-card" id="scene-trace" data-route="price" aria-label="Маршрут сигнала">
+              <div class="trace-header">
+                <span class="trace-heading"><span class="trace-icon" aria-hidden="true"></span> Маршрут сигнала</span>
+                <button type="button" class="trace-pause" id="trace-pause" aria-pressed="false" aria-label="Пауза анимации">
+                  <span aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="trace-routes">
+                <div class="trace-route" data-trace-route="price">
+                  <span class="trace-stop">Заказы</span>
+                  <span class="trace-link"><span>HTTP</span></span>
+                  <span class="trace-stop">Каталог</span>
+                </div>
+                <div class="trace-route" data-trace-route="paid" aria-hidden="true">
+                  <span class="trace-stop">Заказы</span>
+                  <span class="trace-link"><span>order.paid</span></span>
+                  <span class="trace-stop">RabbitMQ</span>
+                  <span class="trace-link"><span>Очередь</span></span>
+                  <span class="trace-stop">Уведомления</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="flow-story">
+          <h2>Как проходит заказ</h2>
+          <article class="story-step" data-scroll-flow="price">
+            <p class="step-protocol"><span></span> HTTP</p>
+            <h3>Заказ узнаёт цену</h3>
+            <p><code>order-service</code> берёт <code>product_id</code> из заказа. Каталог возвращает цену, а сервис заказов рассчитывает итоговую сумму.</p>
+            <code class="route-label">GET /products/{product_id}</code>
+          </article>
+          <article class="story-step paid-step" data-scroll-flow="paid">
+            <p class="step-protocol"><span></span> RabbitMQ</p>
+            <h3>Оплата становится событием</h3>
+            <p>После сохранения статуса <code>PAID</code> сервис заказов публикует событие. Обработчик читает очередь и пишет в лог, что заказ оплачен.</p>
+            <code class="route-label">order.paid</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="demo-section" id="demo" aria-labelledby="demo-title">
+        <div class="shell">
+          <div class="demo-intro">
+            <div>
+              <div class="eyebrow"><span></span> Работа с API</div>
+              <h2 id="demo-title">Демо магазина</h2>
+              <p>Войди, добавь товар в корзину и проверь тестовую оплату.</p>
+            </div>
+            <span class="connection" id="connection-status" aria-live="polite"><i></i> Проверяем каталог</span>
+          </div>
+
+          <div class="demo-layout">
+            <section class="demo-card catalog-card" aria-labelledby="catalog-title">
+              <div class="card-topline">
+                <div>
+                  <h3 id="catalog-title">Каталог</h3>
+                  <p id="catalog-summary">Загружаем товары…</p>
+                </div>
+                <button type="button" class="button secondary small" id="reload-catalog">Обновить</button>
+              </div>
+              <div id="catalog-list" class="catalog-list"></div>
+            </section>
+
+            <div class="demo-sidebar">
+              <section class="demo-card checkout-card" aria-labelledby="checkout-title">
+                <div class="card-topline">
+                  <div>
+                    <h3 id="checkout-title">Корзина</h3>
+                    <p id="cart-summary">Пока пусто</p>
+                  </div>
+                  <span class="cart-symbol" aria-hidden="true"></span>
+                </div>
+                <div class="cart-list" id="cart-list"></div>
+                <div class="cart-total"><span>Итого</span><strong id="cart-total">0</strong></div>
+                <button type="button" class="button primary checkout-button" id="create-order" disabled>Оформить заказ</button>
+                <p class="action-status" id="checkout-status" role="status"></p>
+              </section>
+
+              <section class="demo-card auth-card" id="account" aria-labelledby="account-title">
+                <div class="card-topline">
+                  <div>
+                    <h3 id="account-title">Аккаунт</h3>
+                    <p id="account-message">Для оформления заказа нужен вход.</p>
+                  </div>
+                </div>
+                <div id="auth-guest">
+                  <div class="auth-mode" role="group" aria-label="Тип входа">
+                    <button type="button" data-auth-mode="login" aria-pressed="true">Войти</button>
+                    <button type="button" data-auth-mode="register" aria-pressed="false">Регистрация</button>
+                  </div>
+                  <form id="auth-form">
+                    <label id="name-label" hidden>Имя<input id="auth-name" name="name" autocomplete="name" maxlength="100" disabled></label>
+                    <label>Электронная почта<input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+                    <label>Пароль<input id="auth-password" name="password" type="password" minlength="8" maxlength="120" autocomplete="current-password" required placeholder="От 8 символов"></label>
+                    <button type="submit" class="button secondary" id="auth-submit">Войти</button>
+                  </form>
+                </div>
+                <button type="button" class="button secondary small" id="logout" hidden>Выйти</button>
+                <p class="action-status" id="auth-status" role="status"></p>
+              </section>
+
+              <section class="demo-card order-card" id="order-card" hidden aria-labelledby="order-title">
+                <div class="card-topline">
+                  <div>
+                    <h3 id="order-title">Текущий заказ</h3>
+                    <p id="order-id"></p>
+                  </div>
+                  <span id="order-status" class="order-badge"></span>
+                </div>
+                <div class="cart-total"><span>Сумма заказа</span><strong id="order-total"></strong></div>
+                <div class="order-actions">
+                  <button type="button" class="button primary" id="pay-order">Тестовая оплата</button>
+                  <button type="button" class="button secondary" id="refresh-order">Проверить статус</button>
+                </div>
+                <p class="action-status" id="order-notice" role="status"></p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Order<span>Flow</span></a>
+        <p>Учебный проект на Python. Интерфейс создан с помощью AI.</p>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

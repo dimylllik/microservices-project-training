@@ -72,7 +72,7 @@ RABBITMQ_DEFAULT_PASS=RABBIT_PASSWORD
 
 Эти файлы исключены из Git. Compose передаёт настройки контейнерам при запуске.
 
-### 2. Собрать образы
+### 2. Собрать образы бэкенда
 
 ```bash
 docker build -t user-service:local ./services/user-service
@@ -100,20 +100,27 @@ docker compose exec -T rabbitmq rabbitmq-diagnostics -q check_running
 
 ```bash
 docker compose run --rm --no-deps order-service python rabbitmq.py
-docker compose up -d user-service catalog-service order-service notification-service
+docker compose up -d --build
 docker compose ps
 ```
 
 Первая команда объявляет exchange `order` и очередь `notifications.order_paid`, затем связывает их ключом `order.paid`. Обработчик при запуске подписывается на эту очередь.
 
+Compose собирает фронтенд внутри Docker с помощью Node.js и Vite. Готовые файлы отдаёт Nginx. Он передаёт запросы с префиксом `/api/` сервисам пользователей, каталога и заказов по внутренней сети Compose.
+
 | Интерфейс | Адрес |
 | --- | --- |
+| OrderFlow | [http://127.0.0.1:5173](http://127.0.0.1:5173) |
 | Swagger пользователей | [http://127.0.0.1:8003/docs](http://127.0.0.1:8003/docs) |
 | Swagger каталога | [http://127.0.0.1:8004/docs](http://127.0.0.1:8004/docs) |
 | Swagger заказов | [http://127.0.0.1:8005/docs](http://127.0.0.1:8005/docs) |
 | Панель RabbitMQ | [http://127.0.0.1:15672](http://127.0.0.1:15672) |
 
 ## Демо от заказа до уведомления
+
+Откройте [OrderFlow](http://127.0.0.1:5173/#demo), войдите или зарегистрируйтесь, выберите товар и оформите заказ. Затем нажмите **Тестовая оплата**. Если каталог пуст, интерфейс предложит создать тестовый товар.
+
+Тот же сценарий доступен через Swagger.
 
 1. В Swagger пользователей зарегистрируйте тестовый аккаунт через `POST /users/` и войдите через `POST /users/login`.
 2. В каталоге создайте товар через `POST /products/`, например `{"name": "Футболка", "price": 1000, "stock": 10}`. Скопируйте `id` из ответа.
@@ -149,4 +156,4 @@ docker compose ps
 
 ## Как делался проект
 
-Проект — моя практика Python backend, SQL, Docker и межсервисного взаимодействия. Интерфейс будет создан с помощью AI для демонстрации проекта. README (до пункта: Как делался проект) создан с помощью AI.
+Проект — моя практика Python backend, SQL, Docker и межсервисного взаимодействия. Интерфейс создан с помощью AI для демонстрации проекта. README (до пункта: Как делался проект) создан с помощью AI.
